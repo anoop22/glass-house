@@ -256,6 +256,10 @@ test("code mode's inner calls: those of the part sent, cut like the rest", () =>
   assert.deepEqual(kid.need, ["inner:i1"]);
   assert.ok(c.fill("inner:i1", { inner: inner[0] }));
   assert.equal(c.blocks().find((b) => b.type === "step").children[0].output.length, 9000);
+  // a card one of them put in front of him goes whole, however long (30 Nov)
+  const long = { components: [{ id: "root", component: "Text", text: "y".repeat(5000) }] };
+  const [withCard] = innerFor([{ id: "i4", parent: "c1", name: "show", output: "Shown", args: {}, card: long }], msgs);
+  assert.deepEqual(withCard.card, long);
 });
 
 test("keep joins pieces of the same kind only, in a row", () => {

@@ -3,7 +3,7 @@
 // blocks, and a yes sends it back to work. A run he starts ends the chain; Stop drops what was asked for.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KeepGoing, MAX_NUDGES, asked, lastWords, nudged, sentBack } from "../house/keep-going.mjs";
+import { KeepGoing, MAX_NUDGES, asked, lastWords, nudged, sentBack, whatItDid } from "../house/keep-going.mjs";
 import { SEED, afterReply, forMode, parse } from "../house/decide.mjs";
 import { exchangeText } from "../house/context.mjs";
 import { Conversation } from "../page/conversation.js";
@@ -12,13 +12,15 @@ const blocks = afterReply(parse(SEED).decisions);
 // 29 Nov, 20:11: what it said before it stopped
 const PROMISE = "Yes — I’m back on X. I’ll continue the read-only review toward the 100-post goal.";
 
-const GUIDE = blocks[0].guides.unfinished;
-function house({ choice = "unfinished", busy = false } = {}) {
+const STANDS = blocks.find((d) => d.name === "where the work stands");
+const SAID = blocks.find((d) => d.name === "said and did");
+const GUIDE = STANDS.guides.unfinished;
+function house({ choice = "unfinished", busy = false, claim = 0.05 } = {}) {
   const h = { started: [], said: [], asked: [], busy };
   h.k = new KeepGoing({
     check: async ({ decisions, context }) => {
       h.asked.push(context);
-      return Object.fromEntries(decisions.map((d) => [d.name, { type: "choice", choice, probabilities: { [choice]: 0.48 } }]));
+      return Object.fromEntries(decisions.map((d) => [d.name, d.type === "noul" ? { type: "noul", noul: claim } : { type: "choice", choice, probabilities: { [choice]: 0.48 } }]));
     },
     start: (text) => (h.busy ? null : (h.started.push(text), Promise.resolve({ started: true }))),
     says: (t) => h.said.push(t),
@@ -26,15 +28,16 @@ function house({ choice = "unfinished", busy = false } = {}) {
   return h;
 }
 
-test("his file asks one thing after the reply, never before the run; only \"unfinished\" sends it back", () => {
+test("his file asks two things after the reply, never before the run; only \"unfinished\" or a claim sends it back", () => {
   const { decisions, problems } = parse(SEED);
   assert.deepEqual(problems, []);
-  assert.deepEqual(blocks.map((d) => [d.name, d.type, d.does, d.when]), [["where the work stands", "choice", "hint", 0]]);
-  assert.deepEqual(blocks[0].options.map(([k]) => k), ["done", "waits for him", "handed on", "unfinished"]);
+  assert.deepEqual(blocks.map((d) => [d.name, d.type, d.does, d.when]), [["said and did", "noul", "hint", 0.6], ["where the work stands", "choice", "hint", 0]]);
+  assert.match(SAID.tell, /^Checked: its reply said it did something/);
+  assert.deepEqual(STANDS.options.map(([k]) => k), ["done", "waits for him", "handed on", "unfinished"]);
   assert.match(GUIDE, /tools\.keep_going/);
   // the option picked counts, however sure (29 Nov: "unfinished" at 48% for "I'll continue the read-only review")
-  assert.equal(sentBack(blocks[0], { type: "choice", choice: "unfinished", probabilities: { unfinished: 0.48 } }), GUIDE);
-  for (const choice of ["done", "waits for him", "handed on"]) assert.equal(sentBack(blocks[0], { type: "choice", choice, probabilities: { [choice]: 0.9 } }), null);
+  assert.equal(sentBack(STANDS, { type: "choice", choice: "unfinished", probabilities: { unfinished: 0.48 } }), GUIDE);
+  for (const choice of ["done", "waits for him", "handed on"]) assert.equal(sentBack(STANDS, { type: "choice", choice, probabilities: { [choice]: 0.9 } }), null);
   // a yes/no he writes works too, with its own bar
   const yn = afterReply(parse("## x\nkind: yes/no\nonly: after the reply\nasks: ?\ndoes: hint\nhint: go on\nwhen: 70%\n").decisions)[0];
   assert.equal(sentBack(yn, { type: "noul", noul: 0.8 }), "go on");
@@ -114,6 +117,41 @@ test("a job that never ends stops after 25 runs of its own since his last messag
   h.k.his();
   h.k.request("part 27");
   assert.equal((await h.k.ended({ reply: "", decisions: blocks, context: {} })).did, "carried on");
+});
+
+// 30 Nov: it told him "I've put a research card in front of you" and he saw none. The card had been made
+// (its page bug, fixed apart); but nothing could have caught a reply claiming what its run never did.
+test("a reply that claims what its run didn't do is sent back, and he is told so in the chat", async () => {
+  const h = house({ choice: "handed on", claim: 0.87 });
+  const reply = "I've put a research card in front of you for codemode.";
+  const r = await h.k.ended({ reply, decisions: blocks, context: { glass_house_reply: reply, what_it_did: whatItDid([]) } });
+  assert.equal(r.did, "nudged");
+  assert.equal(r.by, "said and did");
+  assert.equal(h.asked[0].what_it_did, "nothing: no calls, it only replied");
+  assert.ok(h.started[0].startsWith(`[keep going: the house — ${SAID.tell}] ${SAID.hint}`));
+  // on the page: the house's line for him, where the run it started begins
+  const c = new Conversation();
+  c.messages = [
+    { role: "user", content: [{ type: "text", text: "research codemode" }], timestamp: 1 },
+    { role: "assistant", content: [{ type: "text", text: reply }], timestamp: 2, stopReason: "stop" },
+    { role: "user", content: [{ type: "text", text: h.started[0] }], timestamp: 3 },
+  ];
+  assert.deepEqual(c.blocks().filter((b) => b.type === "rnote").map((b) => b.text), [SAID.tell]);
+  // backed, or not sure enough: nothing
+  for (const claim of [0.05, 0.55]) assert.equal((await house({ choice: "handed on", claim }).k.ended({ reply, decisions: blocks, context: {} })).why, "no promise");
+});
+
+test("what the run did, as the decision model reads it: a script's own calls, failures, the latest kept", () => {
+  const did = whatItDid([
+    { name: "load_context", output: "## the note\nwhere things stand" },
+    { name: "ask_research", output: "The card is in front of him; his answers start the run." },
+    { name: "codemode", output: "Script completed" },
+    { name: "bash", isError: true, output: "execution error: Can't make id of item 1" },
+    { name: "codemode", isError: true, output: "SyntaxError: Unexpected token" },
+  ]);
+  assert.equal(did, ["- load_context: done: ## the note where things stand", "- ask_research: done: The card is in front of him; his answers start the run.", "- bash: failed: execution error: Can't make id of item 1", "- codemode: failed: SyntaxError: Unexpected token"].join("\n"));
+  const many = whatItDid(Array.from({ length: 60 }, (_, i) => ({ name: "scroll", output: `Scrolled ${i} ${"x".repeat(100)}` })));
+  assert.ok(many.length <= 2600 && many.startsWith("(earlier calls left out)\n- scroll") && many.includes("Scrolled 59"));
 });
 
 test("the words a reply ended on: a sentence or two, not the whole reply", () => {

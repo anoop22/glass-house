@@ -54,7 +54,7 @@ import { outOfRoom, roomWords, researchRoomWhy } from "./room.mjs";
 import { Recall, freshSettings, noteCovered, onDemandOn, noteCoveredUntil, notePrompt, readLoads, readNote, readWindow, runNow, runsSince, windowTokens, writeLoad, writeNote } from "./recall.mjs";
 import { HOW_I_WAKE, available as contextAvailable, blockText, loadAll, loadOne, researchBlock, researchSkill, specOf, wakeText } from "./context.mjs";
 import { SEED as DECISIONS_SEED, parse as parseDecisions, ask as askDecisions, decision as decisionOf, forMode, afterReply } from "./decide.mjs";
-import { KeepGoing } from "./keep-going.mjs";
+import { KeepGoing, whatItDid } from "./keep-going.mjs";
 import { NightShift } from "./night-shift.mjs";
 import { changedText, lookText, transcriptText, watchesText } from "./watch-admin.mjs";
 import { SCREEN_NEEDED } from "./wake.mjs";
@@ -139,7 +139,8 @@ async function refreshState() {
 // output included, beside the conversation (Sessions/inner/<conversation file>), so the steps
 // inside a script still show what they returned after a restart.
 const innerStarts = new Map();
-const innerFile = (sessionFile) => join(cfg.sessions, "inner", sessionFile.split("/").pop());
+const DRAWN_DETAILS = ["specialist", "card", "researchAsk", "plan"];
+const innerFile =(sessionFile) => join(cfg.sessions, "inner", sessionFile.split("/").pop());
 const textOut = (r) => (typeof r === "string" ? r : (r?.content || []).map((c) => (c.type === "text" ? c.text : c.type === "image" ? "[image]" : "")).join(""));
 function keepInner(ev) {
   if (ev.type === "tool_execution_start" && ev.parentToolCallId) innerStarts.set(ev.toolCallId, { args: ev.args, at: Date.now() });
@@ -148,8 +149,10 @@ function keepInner(ev) {
   innerStarts.delete(ev.toolCallId);
   const out = textOut(ev.result);
   const rec = { id: ev.toolCallId, parent: ev.parentToolCallId, name: ev.toolName, args: start.args ?? ev.args, isError: !!ev.isError, durationMs: ev.durationMs, output: out.length > 20000 ? out.slice(0, 20000) + `\n… (${out.length - 20000} more characters not kept)` : out, at: new Date().toISOString() };
-  // a specialist's run inside a script: its stream too, which pi does not keep for inner calls
-  if (ev.result?.details?.specialist) rec.specialist = ev.result.details.specialist;
+  // what the page draws from a call's details, which pi does not keep for inner calls: a specialist's
+  // run (its stream), and a card put in front of him (30 Nov: a research card asked for inside a script
+  // was made, but the page had nothing to draw it from, then or after a reload)
+  for (const k of DRAWN_DETAILS) if (ev.result?.details?.[k]) rec[k] = ev.result.details[k];
   try {
     mkdirSync(join(cfg.sessions, "inner"), { recursive: true });
     appendFileSync(innerFile(state.current), JSON.stringify(rec) + "\n");
@@ -910,6 +913,8 @@ async function carryOn({ ran, reply, aborted }) {
     context: {
       latest_message: asked.slice(0, 2000),
       glass_house_reply: reply.slice(-2000),
+      // what the run really did, for a reply that says it did something (30 Nov)
+      what_it_did: whatItDid((ran?.events || []).filter((e) => e.type === "tool_execution_end").map((e) => ({ name: e.toolName, isError: !!e.isError, output: textOut(e.result) }))),
       started_by: /^\[(woke|keep going|A message from)/.test(message) ? "Glass House itself" : "Anoop",
       time_now: new Date().toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }),
     },

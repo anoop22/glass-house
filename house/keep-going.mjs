@@ -26,7 +26,29 @@ export const lastWords = (reply, max = 300) => {
   const at = cut.search(/(?<=[.!?])\s/);
   return at > 0 && at < max - 40 ? cut.slice(at + 1) : `…${cut}`;
 };
-export const nudged = (hint, reply) => `[keep going: the house] ${hint}\n\nYour reply ended: "${lastWords(reply)}"`;
+// `why`: the block's line for him (its tell:), which the page shows in place of the usual "sent back" line
+export const nudged = (hint, reply, why = "") => {
+  const said = String(why || "").replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim();
+  return `[keep going: the house${said ? ` — ${said}` : ""}] ${hint}\n\nYour reply ended: "${lastWords(reply)}"`;
+};
+
+// What its run did, as the decision model reads it after the reply: each call it made (a script's own
+// calls in place of the script), whether it went through, and the start of what came back. A reply that
+// says it did something can then be weighed against what was done, not against its own word (30 Nov: it
+// told him a research card was in front of him, and he saw none).
+export function whatItDid(calls, max = 2500) {
+  const lines = [];
+  for (const c of calls || []) {
+    // a script that ran is its calls; one that failed is a call that failed
+    if (c.name === "codemode" && !c.isError) continue;
+    const came = String(c.output || "").replace(/\s+/g, " ").trim();
+    lines.push(`- ${c.name}: ${c.isError ? "failed" : "done"}${came ? `: ${came.slice(0, 140)}${came.length > 140 ? "…" : ""}` : ""}`);
+  }
+  if (!lines.length) return "nothing: no calls, it only replied";
+  const all = lines.join("\n");
+  // the latest calls are the ones a closing reply speaks of
+  return all.length > max ? `(earlier calls left out)\n${all.slice(-max).replace(/^[^\n]*\n/, "")}` : all;
+}
 
 // What an after-the-reply block sends back, from its answer: a yes/no's hint when the yes is sure enough, or
 // a choice's guidance for the option picked (only the options he gave guidance send it back), or nothing.
@@ -118,7 +140,7 @@ export class KeepGoing {
     }
     const yes = blocks.map((d) => ({ d, hint: sentBack(d, answers?.[d.name]) })).find((x) => x.hint);
     if (!yes) return { did: "nothing", why: "no promise", answers };
-    const r = this.start(nudged(yes.hint, run.reply));
+    const r = this.start(nudged(yes.hint, run.reply, yes.d.tell));
     if (!r) return { did: "nothing", why: "another run came first", answers };
     this.chain++;
     this.nudgedInRow++;

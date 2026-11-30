@@ -54,7 +54,9 @@ export const SEED = `# What the decision model is asked about each run before Gl
 #   only: empty start               asked or given only when every message starts empty
 #   only: after the reply           asked once its reply is in (house/keep-going.mjs): with does: hint, a
 #                                   yes (or a choice's option with guidance) sends that back to it as a
-#                                   new run, with the words its reply ended on
+#                                   new run, with the words its reply ended on; it is also told what the
+#                                   run did (what_it_did: each call, and whether it went through)
+#   tell: a line for Anoop          (asked after the reply) shown in the chat when it is sent back
 #
 # When every message starts empty, Glass House wakes with only its instructions, soul, about-anoop,
 # Me/how-i-wake.md and the last 2 exchanges, and brings in the rest itself in one codemode step; the guidance below says what kind
@@ -97,6 +99,17 @@ asks: What kind of reply does the latest message need, and what should Glass Hou
 - keep: Tells Glass House something about himself to remember for later: a preference, a fact about him or his work, or a change to one ("remember that...", "I like my replies...", "from now on..."). Not a request to do, write or send something now => He wants this kept. In one codemode step save it with tools.remember (it goes in Me/what-i-know.md), then say in a few words that it's kept.
 - question: A new question that needs no earlier talk => It's a fresh question. Answer it; load only what you need.
 does: hint
+
+## said and did
+kind: yes/no
+only: after the reply
+asks: Glass House has just replied to end this run, and what_it_did lists the calls it made in this run and how each went. Does the reply say Glass House has just done something itself in this run (built, sent, saved, started, changed, put a card in front of him) that no call in what_it_did did, or that a call tried and failed? Only what it did in this run counts: what it reports from before this run (overnight, earlier today, at a time it names, in an earlier run, or in a watch's look) does not.
+- yes: It claims something it just did in this run that what_it_did does not show done
+- no: Everything it says it just did is in what_it_did; or it only reports, answers or asks
+does: hint
+hint: Your reply says you did something that none of your calls in this run did, or that a call tried and failed. Do it now, or tell Anoop plainly in one line that it isn't done.
+tell: Checked: its reply said it did something that no step of its run shows. Sent back to do it, or to say plainly that it isn't done.
+when: 60%  # 30 Nov, tools/claim-check.mjs on 90 of his runs: 2 of the real ones sent back (one fairly); with their calls taken away, 19 of 71, nearly all real claims
 
 ## where the work stands
 kind: choice
@@ -183,7 +196,7 @@ export function parse(text) {
     }
     if (type === "score" && b.options.length !== 4) { say("a score needs its four steps, 0 to 3, as - lines."); continue; }
     const when = b.when ? parseFloat(b.when) / (b.when.includes("%") ? 100 : 1) : 0.6;
-    decisions.push({ name, type, asks: b.asks, options: b.options, guides: b.guides, does, hint: b.hint || null, load, when: isFinite(when) ? when : 0.6, ...(only ? { only } : {}) });
+    decisions.push({ name, type, asks: b.asks, options: b.options, guides: b.guides, does, hint: b.hint || null, load, when: isFinite(when) ? when : 0.6, ...(only ? { only } : {}), ...(b.tell ? { tell: b.tell } : {}) });
   }
   if (!decisions.some((d) => !d.use)) problems.push("no decision in it could be used.");
   if (decisions.filter((d) => d.does === "thinking").length > 1) problems.push("more than one decision sets the thinking; the first is used.");

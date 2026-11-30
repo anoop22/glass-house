@@ -85,7 +85,7 @@ const noXhigh = { ...inkling, thinkingLevelMap: { xhigh: undefined } };
 test("the seed file reads with no problems: thinking, and guidance per kind of reply when every message starts empty", () => {
   const { decisions, problems } = parse(SEED);
   assert.deepEqual(problems, []);
-  assert.deepEqual(decisions.map((d) => d.name), ["if no answer", "the last exchanges", "thinking", "answer shape", "where the work stands"]);
+  assert.deepEqual(decisions.map((d) => d.name), ["if no answer", "the last exchanges", "thinking", "answer shape", "said and did", "where the work stands"]);
   assert.equal(decisions.find((d) => d.name === "thinking").does, "thinking");
   // in the whole-conversation chat only the thinking is asked; the guidance is for an empty start
   assert.deepEqual(forMode(decisions).map((d) => d.name), ["thinking"]);

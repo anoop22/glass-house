@@ -52,7 +52,7 @@ export class Conversation {
   // code mode's inner calls, as the house kept them (outputs are not in pi's file); `cut` when a long
   // text in one was cut short (asked for whole when its step is opened)
   innerFrom(inner) {
-    for (const r of inner || []) if (!this.exec.has(r.id)) this.exec.set(r.id, { id: r.id, name: r.name, args: r.args, parent: r.parent, status: r.isError ? "error" : "ok", output: r.output, durationMs: r.durationMs, specialist: r.specialist, cut: !!r.cut });
+    for (const r of inner || []) if (!this.exec.has(r.id)) this.exec.set(r.id, { id: r.id, name: r.name, args: r.args, parent: r.parent, status: r.isError ? "error" : "ok", output: r.output, durationMs: r.durationMs, specialist: r.specialist, card: r.card, researchAsk: r.researchAsk, plan: r.plan, cut: !!r.cut });
   }
 
   // The part of the history before this one (GET /api/history): its messages go first, and the house's
@@ -235,7 +235,9 @@ export class Conversation {
         // it carries on by itself (house/keep-going.mjs): a quiet line, not his message
         const keep = said.match(/^\[keep going:\s*([^\]]*)\]\s*/);
         if (keep) {
-          const text = /^the house$/.test(keep[1].trim()) ? "Sent back to work: its reply said it would carry on." : `Carrying on: ${said.slice(keep[0].length).split(/(?<=[.!?])\s/)[0].slice(0, 200)}`;
+          // the house sent it back (house/keep-going.mjs): for the reason its check gave him, if it gave one
+          const house = keep[1].trim().match(/^the house(?:\s*—\s*(.+))?$/);
+          const text = house ? house[1] || "Sent back to work: its reply said it would carry on." : `Carrying on: ${said.slice(keep[0].length).split(/(?<=[.!?])\s/)[0].slice(0, 200)}`;
           out.push({ type: "rnote", text, at: m.at || m.timestamp || null, key: m.entryId || `u${idx}` });
           return;
         }
@@ -274,17 +276,21 @@ export class Conversation {
             // what to ask for whole when it is opened: the code it ran, what came back
             if (m.cut && m.entryId) st.need.push(`e:${m.entryId}`);
             // a card that was shown is drawn in place of its step; one that failed stays a step
-            if (st.card && st.status === "ok") {
-              const card = { type: "card", id: st.id, card: st.card, answered: false };
-              cards.push(card);
-              out.push(card);
-            } else if (st.researchAsk && st.status === "ok") {
-              // a question card before a deep run (DR-12), drawn from its file as it is now
-              out.push({ type: "brief", id: st.researchAsk.id });
-            } else if (st.plan && st.status === "ok") {
-              // a plan (Stage 16) is drawn as its card, from its file as it is now
-              out.push({ type: "plan", id: st.id, file: st.plan.file });
-            } else out.push(st);
+            const own = cardOf(st);
+            if (own) {
+              if (own.type === "card") cards.push(own);
+              out.push(own);
+            } else {
+              out.push(st);
+              // the cards a script put in front of him, after it (30 Nov: with its tools found on
+              // demand every call is in a script, and a research card it made was never drawn)
+              for (const k of st.children || []) {
+                const card = cardOf(k);
+                if (!card) continue;
+                if (card.type === "card") cards.push(card);
+                out.push(card);
+              }
+            }
           }
         });
         if (m.stopReason === "aborted") out.push({ type: "stopped" });
@@ -314,7 +320,7 @@ export class Conversation {
     const x = this.exec.get(call.id);
     const r = results.get(call.id);
     // a script's own calls; a specialist's run among them keeps its stream nested under it
-    const children = (kids.get(call.id) || []).map((e) => ({ type: "step", id: e.id, name: e.name, args: e.args, output: e.output, status: e.status, durationMs: e.durationMs, specialist: e.specialist, children: specialistSteps(e.specialist), need: e.cut ? [`inner:${e.id}`] : [] }));
+    const children = (kids.get(call.id) || []).map((e) => ({ type: "step", id: e.id, name: e.name, args: e.args, output: e.output, status: e.status, durationMs: e.durationMs, specialist: e.specialist, card: e.card, researchAsk: e.researchAsk, plan: e.plan, children: specialistSteps(e.specialist), need: e.cut ? [`inner:${e.id}`] : [] }));
     let status = "running";
     if (r) status = r.isError ? "error" : "ok";
     else if (x?.status) status = x.status;
@@ -338,6 +344,17 @@ export class Conversation {
       need: r?.cut || (!r && x?.cut) ? [`call:${call.id}`] : [],
     };
   }
+}
+
+// What a step puts in front of him, if it did and it worked: a card it showed, a question card before
+// deep research (DR-12, drawn from its file as it is now), or a plan (Stage 16, likewise). One that
+// failed stays a step.
+export function cardOf(st) {
+  if (st?.status !== "ok") return null;
+  if (st.card) return { type: "card", id: st.id, card: st.card, answered: false };
+  if (st.researchAsk) return { type: "brief", id: st.researchAsk.id };
+  if (st.plan) return { type: "plan", id: st.id, file: st.plan.file };
+  return null;
 }
 
 // A specialist's run as nested steps: each of its tool calls, and what it said between them.

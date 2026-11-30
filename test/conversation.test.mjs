@@ -54,6 +54,43 @@ test("code-mode steps nest under their script by parentToolCallId", { skip: NEED
   assert.ok(script.children.find((k) => k.name === "read").output.includes("lantern"));
 });
 
+// 30 Nov: with its tools found on demand, every call is in a script; a research card it asked for there
+// was made (its file waited for him) but never drawn, live or after a reload.
+test("cards a script puts in front of him are drawn after it, live and after a reload", () => {
+  const card = { components: [{ id: "root", component: "Text", text: "Pick one" }] };
+  const inner = [
+    { id: "s/1", name: "load_context", args: { name: "the note" }, details: {} },
+    { id: "s/2", name: "ask_research", args: { ask: ["minutes"] }, details: { researchAsk: { id: "b-1" } } },
+    { id: "s/3", name: "show", args: {}, details: { card } },
+    { id: "s/4", name: "show", args: {}, details: {}, isError: true },
+    { id: "s/5", name: "make_plan", args: {}, details: { plan: { file: "Projects/x/plan.md" } } },
+  ];
+  const user = { role: "user", content: [{ type: "text", text: "research codemode" }], timestamp: 1 };
+  const call = { role: "assistant", content: [{ type: "toolCall", id: "s", name: "codemode", arguments: { code: "…" } }], stopReason: "toolUse", timestamp: 2 };
+  const result = { role: "toolResult", toolCallId: "s", toolName: "codemode", content: [{ type: "text", text: "Script completed" }], details: { calls: 5 }, timestamp: 3 };
+  const reply = { role: "assistant", content: [{ type: "text", text: "The card is in front of you." }], stopReason: "stop", timestamp: 4 };
+  const evs = [user, call].flatMap((m) => [{ type: "message_start", message: m }, { type: "message_end", message: m }]);
+  for (const r of inner) {
+    evs.push({ type: "tool_execution_start", toolCallId: r.id, toolName: r.name, args: r.args, parentToolCallId: "s" });
+    evs.push({ type: "tool_execution_end", toolCallId: r.id, toolName: r.name, parentToolCallId: "s", isError: !!r.isError, result: { content: [{ type: "text", text: "done" }], details: r.details } });
+  }
+  for (const m of [result, reply]) evs.push({ type: "message_start", message: m }, { type: "message_end", message: m });
+  const shown = (blocks) => blocks.filter((b) => ["card", "brief", "plan"].includes(b.type)).map((b) => (b.type === "brief" ? `brief ${b.id}` : b.type === "plan" ? `plan ${b.file}` : `card ${b.id}`));
+  const want = ["brief b-1", "card s/3", "plan Projects/x/plan.md"];
+
+  const live = fromEvents(evs).blocks();
+  assert.deepEqual(shown(live), want);
+  // the script stays a step, with all its calls inside; the cards follow it
+  const at = live.findIndex((b) => b.type === "step" && b.name === "codemode");
+  assert.equal(live[at].children.length, 5);
+  assert.equal(live[at + 1].type, "brief");
+
+  // after a reload: pi's file has the messages, the house's record of the script's calls the rest
+  const kept = inner.map((r) => ({ id: r.id, parent: "s", name: r.name, args: r.args, isError: !!r.isError, output: "done", ...r.details }));
+  const reloaded = Conversation.from({ history: [user, call, result, reply], inner: kept }).blocks();
+  assert.deepEqual(shown(reloaded), want);
+});
+
 test("the request shows at once, and pi's own user message replaces it", () => {
   const c = new Conversation();
   c.apply({ type: "house_prompt", text: "hello" });
