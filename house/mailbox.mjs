@@ -95,6 +95,17 @@ export function markRead(dir, id) {
   return m;
 }
 
+// He opened a message: it is marked read, and `changed` says whether that changed what the pages
+// show. Only a message unread until now does (the count). Opening one already read changes nothing;
+// telling the pages anyway had a page with a message open fetch it again, and so tell them again,
+// every 0.35 s for as long as it stayed open (30 Nov: the message stuttered back to its top on the
+// phone as he scrolled).
+export function openMessage(dir, id) {
+  const was = readMail(dir, id);
+  if (!was) return null;
+  return { message: markRead(dir, id), changed: !was.read };
+}
+
 // A message changed in place (Stage 19: an old report given its PDF and summary). The message as it
 // was is kept in Mail/.before/<id>.md.
 export function rewrite(dir, id, change) {

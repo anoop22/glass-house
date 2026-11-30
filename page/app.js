@@ -3,6 +3,7 @@
 import { initDeep } from "./deep.js";
 import { Conversation, runSpans, shortTokens, spoken } from "./conversation.js";
 import { md, esc } from "./md.js";
+import { paint } from "./paint.js";
 import { Recording, Speaker, trace } from "./voice.js";
 import { start as startLive } from "./live.js";
 import { drawWatches, initWatches } from "./watches.js";
@@ -1150,13 +1151,17 @@ async function drawMail() {
   if (!r && tab === "mail" && !mailOpen && !$("mailview").children.length) $("mailview").innerHTML = `<div class="none">Can't reach the house just now. Mail shows here when it's back.</div>`;
   if (!r || tab !== "mail" || mailOpen) return;
   showMailDot({ unread: r.unread });
-  // drawn again when a message is read or arrives: where he was in the list stays put
-  const at = listAt ?? $("mailview").scrollTop;
+  // drawn again when a message is read or arrives: where he was in the list stays put, and coming
+  // back from a message returns to where he opened it
+  const back = listAt;
   listAt = null;
-  $("mailview").innerHTML = r.items.length
-    ? r.items.map((m) => `<article class="mcard${m.read ? "" : " unread"}" data-mail="${esc(m.id)}"><div class="mh"><b>${esc(m.subject)}</b><time>${esc(when(m.at))}</time></div><p>${esc(m.text)}</p>${chips(m.id, m.files)}</article>`).join("")
-    : `<div class="none">Nothing yet</div>`;
-  $("mailview").scrollTop = at;
+  paint(
+    $("mailview"),
+    r.items.length
+      ? r.items.map((m) => `<article class="mcard${m.read ? "" : " unread"}" data-mail="${esc(m.id)}"><div class="mh"><b>${esc(m.subject)}</b><time>${esc(when(m.at))}</time></div><p>${esc(m.text)}</p>${chips(m.id, m.files)}</article>`).join("")
+      : `<div class="none">Nothing yet</div>`,
+  );
+  if (back != null) $("mailview").scrollTop = back;
 }
 async function openMail(id) {
   mailOpen = id;
@@ -1166,8 +1171,12 @@ async function openMail(id) {
     return drawMail();
   }
   if (tab !== "mail" || mailOpen !== id) return;
-  $("mailview").innerHTML = `<div class="open"><button class="back" data-mailback aria-label="Back">‹</button><h2>${esc(m.subject)}</h2><time>${esc(when(m.at))}</time>${chips(m.id, m.files)}<div class="body reply">${md(m.body)}</div></div>`;
-  $("mailview").scrollTop = 0;
+  // the message he is reading, drawn again (mail arriving, the house back): it stays as it is unless
+  // it changed, and he stays where he was in it; a message just opened starts at its top
+  const view = $("mailview");
+  const again = view.querySelector(".open")?.dataset.message === id;
+  paint(view, `<div class="open" data-message="${esc(id)}"><button class="back" data-mailback aria-label="Back">‹</button><h2>${esc(m.subject)}</h2><time>${esc(when(m.at))}</time>${chips(m.id, m.files)}<div class="body reply">${md(m.body)}</div></div>`);
+  if (!again) view.scrollTop = 0;
 }
 $("mailview").onclick = (e) => {
   const f = e.target.closest("[data-file]");
@@ -1277,14 +1286,17 @@ async function drawLog() {
   if (!r && tab === "log" && !$("logitems").children.length) $("logitems").innerHTML = `<div class="none">Can't reach the house just now. The log shows here when it's back.</div>`;
   if (!r || tab !== "log") return;
   let day = "";
-  $("logitems").innerHTML =
+  // drawn every 10 s: written only when a line came or went, so a scroll through it isn't stopped
+  paint(
+    $("logitems"),
     r.items
       .map((it) => {
         const d = new Date(it.at);
         const head = d.toDateString() !== day ? ((day = d.toDateString()), `<h6>${esc(dayLabel(d))}</h6>`) : "";
         return `${head}<div class="ll ${esc(it.what)}" title="${esc(it.from)}"><time>${esc(clock(it.at))}</time><span>${esc(shortAll(it.text))}</span></div>`;
       })
-      .join("") || `<div class="none">${q ? "No match" : "Nothing yet"}</div>`;
+      .join("") || `<div class="none">${q ? "No match" : "Nothing yet"}</div>`,
+  );
 }
 let logTimer = null;
 $("logsearch").addEventListener("input", (e) => {

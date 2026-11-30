@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { deliver, listMail, mailFile, markRead, readMail, unread } from "../house/mailbox.mjs";
+import { deliver, listMail, mailFile, markRead, openMessage, readMail, unread } from "../house/mailbox.mjs";
 import { Wake } from "../house/wake.mjs";
 import { SEED } from "../house/checkins.mjs";
 import { mkdirSync } from "node:fs";
@@ -47,4 +47,18 @@ test("a run of its own that speaks lands in the mailbox, and a notice for his ph
   // the same message seen again (the folder's watch) is not a second notice
   w.mailArrived(m);
   assert.equal(w.notices(0).length, 1);
+});
+
+test("opening a message says whether anything changed: only a first opening does", () => {
+  const mail = join(mkdtempSync(join(tmpdir(), "gh-open-")), "Mail");
+  const m = deliver(mail, { subject: "Research: codemode", body: "Bottom line…", files: [] });
+  const first = openMessage(mail, m.id);
+  assert.equal(first.changed, true, "unread until now: the count changes, so the pages are told");
+  assert.ok(first.message.read);
+  const again = openMessage(mail, m.id);
+  // 30 Nov: telling the pages on every opening had an open message fetch itself again, and so tell
+  // them again, every 0.35 s; on the phone it jumped back to its top as he scrolled
+  assert.equal(again.changed, false, "already read: nothing to tell, so no page draws it again");
+  assert.equal(again.message.read, first.message.read);
+  assert.equal(openMessage(mail, "no-such-message"), null);
 });

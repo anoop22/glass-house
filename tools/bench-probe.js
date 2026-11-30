@@ -74,6 +74,35 @@
     );
   }
 
+  // a view he reads drawn again under him (30 Nov: an open message in Mail stuttered on the phone):
+  // its content replaced while it was scrolled, a scroll sent back to the top that he didn't make,
+  // and, per scroll, how many frames the page drew and the longest gap between them
+  for (const id of ["mailview", "logitems", "watchview", "teamview", "log"]) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    let top = 0;
+    let spell = null;
+    el.addEventListener(
+      "scroll",
+      () => {
+        if (top > 120 && el.scrollTop < 5) say("scroll-jump", { view: id, from: Math.round(top), to: Math.round(el.scrollTop) });
+        top = el.scrollTop;
+        const now = performance.now();
+        if (!spell) spell = { from: now, last: now, events: 0, gap: 0 };
+        spell.gap = Math.max(spell.gap, now - spell.last);
+        spell.last = now;
+        spell.events++;
+        clearTimeout(spell.end);
+        spell.end = setTimeout(() => {
+          say("scrolled", { view: id, ms: Math.round(spell.last - spell.from), events: spell.events, longestGap: Math.round(spell.gap), top: Math.round(el.scrollTop), of: el.scrollHeight - el.clientHeight });
+          spell = null;
+        }, 400);
+      },
+      { passive: true },
+    );
+    new MutationObserver(() => say("redrawn", { view: id, scrolledTo: Math.round(top), open: !!el.querySelector(".open") })).observe(el, { childList: true });
+  }
+
   // coming back (a phone put away, a window shown again): how long until the page is current again
   let hiddenAt = 0;
   document.addEventListener("visibilitychange", () => {

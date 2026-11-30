@@ -42,7 +42,7 @@ import { cutOffRunning, listPlans, planView, readPlan, updatePlan } from "./plan
 import { expected as expectedMakes, makes as listMakes, updateMake } from "./makes.mjs";
 import { consoleLine, makeWindow } from "./console.mjs";
 import { sweep, tidy } from "./workwin.mjs";
-import { listMail, mailFile, markRead, readMail } from "./mailbox.mjs";
+import { listMail, mailFile, openMessage } from "./mailbox.mjs";
 import { sendFile } from "./files.mjs";
 import { Library, shortLink } from "./library.mjs";
 import { LibraryReader } from "./library-read.mjs";
@@ -1597,10 +1597,10 @@ const routes = {
   "GET /api/mail": () => listMail(cfg.mail),
   "GET /api/mail/item": (b, req) => {
     const id = new URL(req.url, "http://x").searchParams.get("id") || "";
-    if (!readMail(cfg.mail, id)) throw httpError(404, "No such message");
-    const m = markRead(cfg.mail, id);
-    tellMail();
-    return m;
+    const opened = openMessage(cfg.mail, id);
+    if (!opened) throw httpError(404, "No such message");
+    if (opened.changed) tellMail();
+    return opened.message;
   },
   "GET /api/mail/file": (b, req, res) => {
     const q = new URL(req.url, "http://x").searchParams;
