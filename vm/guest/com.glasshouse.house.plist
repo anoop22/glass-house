@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The house inside its computer, started by launchd when its user logs in, and again if it
+     exits. HOME_DIR is replaced by setup.sh. Settings are the house's own environment variables. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.glasshouse.house</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>HOME_DIR/House/node/bin/node</string>
+    <string>HOME_DIR/House/house/server.mjs</string>
+  </array>
+  <key>WorkingDirectory</key><string>HOME_DIR/House</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>HOME_DIR/House/node/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin</string>
+    <key>GLASS_HOUSE_HOST</key><string>private</string>
+    <key>GLASS_HOUSE_PORT</key><string>4870</string>
+    <key>GLASS_HOUSE_WORK</key><string>HOME_DIR/Desktop</string>
+    <key>GLASS_HOUSE_SESSIONS</key><string>HOME_DIR/Desktop/Sessions</string>
+    <key>GLASS_HOUSE_ME</key><string>HOME_DIR/Desktop/Me</string>
+    <key>GLASS_HOUSE_SKILLS</key><string>HOME_DIR/Desktop/Me/how-to</string>
+    <key>GLASS_HOUSE_PI_AGENT_DIR</key><string>HOME_DIR/.pi/agent</string>
+    <key>GLASS_HOUSE_SCREEN</key><string>1</string>
+    <!-- code mode: pi's built-in codemode extension (settings.json turns the tool on) -->
+    <key>GLASS_HOUSE_CODEMODE</key><string>1</string>
+    <!-- the model for screen work: swap it here for a better one (provider/id) -->
+    <key>GLASS_HOUSE_SCREEN_MODEL</key><string>openrouter/z-ai/glm-5.3-flash</string>
+    <key>GLASS_HOUSE_WALL</key><string>/Volumes/My Shared Files/wall</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>5</integer>
+  <key>StandardOutPath</key><string>HOME_DIR/Library/Logs/glass-house.log</string>
+  <key>StandardErrorPath</key><string>HOME_DIR/Library/Logs/glass-house.log</string>
+</dict>
+</plist>

@@ -1,0 +1,59 @@
+# "Glass House" in the Mac's share menu (Stage 20, SL-2). macOS takes share extensions only inside
+# a signed app, and Glass House.app is built by swiftc and signed ad hoc, so the extension lives in
+# a small app of its own, signed with his Apple Development identity: ~/Applications/Glass House
+# Share.app. Build with ./build.sh. The extension posts the link to the keeper on this Mac.
+name: GlassHouseShareMac
+options:
+  bundleIdPrefix: com.anoop
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: YOUR_TEAM_ID
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ENABLE_HARDENED_RUNTIME: YES
+targets:
+  GlassHouseShareHost:
+    type: application
+    platform: macOS
+    sources: [Host]
+    dependencies:
+      - target: GlassHouseShareMacExt
+    entitlements:
+      path: Host/Host.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.anoop.glasshouse.sharehost
+        PRODUCT_NAME: Glass House Share
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Glass House Share
+  GlassHouseShareMacExt:
+    type: app-extension
+    platform: macOS
+    sources: [Extension]
+    entitlements:
+      path: Extension/Extension.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+    info:
+      path: Extension/Info.plist
+      properties:
+        CFBundleDisplayName: Glass House
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.anoop.glasshouse.sharehost.share
+        PRODUCT_NAME: GlassHouseShare

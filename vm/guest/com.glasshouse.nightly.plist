@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Its nightly pass (house/nightly.mjs): roll-ups of the Diary, then dreaming. At 02:30 each
+     night, and at every login (RunAtLoad), so a night the computer was off is caught up when it
+     next starts; a pass with nothing due does nothing and calls no model. HOME_DIR is replaced by
+     setup.sh. To run it by hand: launchctl kickstart gui/$(id -u)/com.glasshouse.nightly -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.glasshouse.nightly</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>HOME_DIR/House/node/bin/node</string>
+    <string>HOME_DIR/House/house/nightly.mjs</string>
+  </array>
+  <key>WorkingDirectory</key><string>HOME_DIR/House</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>HOME_DIR/House/node/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>GLASS_HOUSE_WORK</key><string>HOME_DIR/Desktop</string>
+    <key>GLASS_HOUSE_ME</key><string>HOME_DIR/Desktop/Me</string>
+    <key>GLASS_HOUSE_SESSIONS</key><string>HOME_DIR/Desktop/Sessions</string>
+    <key>GLASS_HOUSE_SKILLS</key><string>HOME_DIR/Desktop/Me/how-to</string>
+    <key>GLASS_HOUSE_PI_AGENT_DIR</key><string>HOME_DIR/.pi/agent</string>
+    <!-- the cheap model for the nightly pass: swap it here (provider/id) -->
+    <key>GLASS_HOUSE_NIGHTLY_MODEL</key><string>openrouter/z-ai/glm-5.3-flash</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>30</integer></dict>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>HOME_DIR/Library/Logs/glass-house-nightly.out</string>
+  <key>StandardErrorPath</key><string>HOME_DIR/Library/Logs/glass-house-nightly.out</string>
+</dict>
+</plist>

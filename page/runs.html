@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- The five longest runs (Stage 21, TT-3): a small widget on its computer's desktop (live/Live.swift
+     shows it), drawn from GET /api/runs (page/runs.js). A click opens that conversation in the chat
+     (both apps follow). The page keeps nothing, and loads itself again when the house's pages change. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest runs</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/runs.css">
+<style>
+  html, body { margin: 0; }
+  body { padding: 4px 14px 18px; background: transparent; font: 12px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; -webkit-user-select: none; cursor: default; overflow: hidden; }
+  .card { background: rgba(255, 255, 255, .94); border-radius: 16px; padding: 9px 6px 7px; box-shadow: 0 1px 2px rgba(20, 33, 61, .06), 0 6px 22px rgba(20, 33, 61, .10); }
+  .head { display: flex; align-items: center; gap: 6px; padding: 0 8px 5px; }
+  .head .now { margin-left: auto; color: #9aa3b5; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head" id="head"><span id="now" class="now"></span></div>
+  <div id="rows"></div>
+</div>
+<script type="module">
+import { openRun, rowsHtml, stopwatch } from "/runs.js";
+document.getElementById("head").insertAdjacentHTML("afterbegin", stopwatch);
+let last = "";
+let page = null;
+async function draw() {
+  let wait = 5000;
+  try {
+    const r = await fetch("/api/runs", { cache: "no-store" }).then((x) => x.json());
+    // a deploy changed the house's pages: load the new ones
+    if (page && r.page && r.page !== page) return location.reload();
+    page = r.page || page;
+    const html = rowsHtml(r);
+    if (html !== last) document.getElementById("rows").innerHTML = last = html;
+    // more to read (just started): look again soon
+    if (r.reading) wait = 1000;
+  } catch {} // the house is away: keep what is shown and look again
+  setTimeout(draw, wait);
+}
+document.getElementById("rows").addEventListener("click", (e) => {
+  const li = e.target.closest("li[data-file]");
+  if (li) openRun(li, (t) => (document.getElementById("now").textContent = t));
+});
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.anoop.glasshouse.figure</string>
+  <key>CFBundleName</key><string>Figure</string>
+  <key>CFBundleExecutable</key><string>Figure</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <!-- no Dock icon, no menu bar: it is only the figure -->
+  <key>LSUIElement</key><true/>
+  <!-- never napped: it must follow the house as it happens -->
+  <key>NSAppSleepDisabled</key><true/>
+  <!-- the house is plain http on this computer's own private address -->
+  <key>NSAppTransportSecurity</key>
+  <dict><key>NSAllowsLocalNetworking</key><true/></dict>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>The figure listens to the house running on this computer.</string>
+</dict>
+</plist>

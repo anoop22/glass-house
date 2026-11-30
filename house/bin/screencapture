@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+// Stands in for macOS's screencapture on pi's PATH. pi's shell runs under the house's Node, so the
+// real command made macOS ask Screen Recording for "node" (23 Nov). This takes the picture through
+// the screen helper instead, so the permission stays with the helper alone.
+//   screencapture [-x] [-C] [-t png|jpg] [-R x,y,w,h] file
+import { writeFileSync, renameSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { ask } from "../screen.mjs";
+
+const args = process.argv.slice(2);
+let file = null, type = null, rect = null;
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (a === "-t") type = args[++i];
+  else if (a === "-R") rect = args[++i].split(",").map(Number);
+  else if (["-x", "-C", "-o", "-r"].includes(a)) continue; // silent, cursor, no shadow: fine as is
+  else if (a.startsWith("-")) {
+    console.error(`screencapture ${a}: not available here; use the look tool, or screencapture [-R x,y,w,h] file`);
+    process.exit(1);
+  } else file = a;
+}
+if (!file) {
+  console.error("usage: screencapture [-x] [-t png|jpg] [-R x,y,w,h] file");
+  process.exit(1);
+}
+const r = await ask({ cmd: "shot", maxWidth: 4096, quality: 0.9 });
+const tmp = `${file}.tmp.jpg`;
+writeFileSync(tmp, Buffer.from(r.jpeg, "base64"));
+if (rect) {
+  const [x, y, w, h] = rect;
+  execFileSync("sips", ["-c", String(h), String(w), "--cropOffset", String(y), String(x), tmp, "--out", tmp], { stdio: "ignore" });
+}
+const fmt = (type || file.split(".").pop() || "png").toLowerCase();
+if (fmt === "jpg" || fmt === "jpeg") renameSync(tmp, file);
+else {
+  execFileSync("sips", ["-s", "format", fmt === "tiff" ? "tiff" : "png", tmp, "--out", file], { stdio: "ignore" });
+  execFileSync("rm", ["-f", tmp]);
+}

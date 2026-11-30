@@ -1,0 +1,34 @@
+# CLI providers: apps signed in inside this computer that pi can use as its model, with their own
+# tools off, so pi stays the mind and its own tools keep working. One entry per app; to add another,
+# copy an entry and change it. It shows in Settings from the next look.
+#
+#   <provider name>             models are written <provider name>/<model id> in models.txt
+#     name:        how Settings shows it
+#     plan:        whose plan its runs count against in the wallet
+#     speaks:      which stream it writes: claude (Claude Code's stream-json) or agy (agy's)
+#     run:         the command
+#     models:      a command whose lines start with the model ids it offers
+#     signed in:   a command that says whether it is signed in
+#     ready when:  text that command's output holds when it is
+#     sign in:     what Anoop runs in a Terminal on its screen to sign it in
+
+claude-code
+  name: Claude (through Claude Code)
+  plan: claude
+  speaks: claude
+  run: claude
+  models: {house}/cli/claude-models.sh
+  signed in: claude auth status --json
+  ready when: "loggedIn": true
+  sign in: claude auth login
+
+agy
+  name: Gemini (through Antigravity)
+  plan: google
+  speaks: agy
+  run: agy
+  models: agy models
+  signed in: agy models
+  ready when: gemini-
+  sign in: agy  (then follow its sign-in)
+  not ready: Google refuses pi's prompt through agy on your Antigravity sign-in (a "quota" error that is not one; docs/evidence/stage-13/cli-provider-spike.md). agy still works as a specialist.

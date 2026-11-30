@@ -1,0 +1,10 @@
+*.log
+.DS_Store
+mac/share/Extension/door.json
+node_modules/
+reference/
+screen/build/
+spikes/workdir/
+studio/copy-out/
+studio/display/VirtualScreen
+voice/venv/

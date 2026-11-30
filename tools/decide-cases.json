@@ -1,0 +1,16 @@
+[
+  {"text": "Remember this: I like replies short and plain.", "want": "keep"},
+  {"text": "From now on, call me Anoop, not sir.", "want": "keep"},
+  {"text": "I moved to Lisbon last week.", "want": "keep"},
+  {"text": "I prefer the morning check-in at 7, not 8.", "want": "keep"},
+  {"text": "Send me a short note in my Mail saying the test worked.", "want": "task"},
+  {"text": "Make a note in my Mail about the FedEx delivery.", "want": "task"},
+  {"text": "Note down the price and send it to me.", "want": "task"},
+  {"text": "Keep an eye on my Gmail for the FedEx mail.", "want": "task"},
+  {"text": "Give me a card with two choices: tea or coffee.", "want": "task"},
+  {"text": "I like the second option better.", "want": "follow-up", "before": "Two ways to do it: a quick check of each site, or a full catch-up. Which do you want?"},
+  {"text": "yes do it", "want": "follow-up", "before": "Want me to run the full catch-up on X, Reddit and YouTube now?"},
+  {"text": "Thanks!", "want": "social", "before": "Sent: it's in your Mail."},
+  {"text": "What did we decide about your voice?", "want": "recall"},
+  {"text": "Which model do you use for chat?", "want": "question"}
+]

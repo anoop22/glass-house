@@ -1,0 +1,107 @@
+[
+ {
+  "promise": true,
+  "message": "cool can you go back to x.com?",
+  "reply": "Yes — I’m back on X. I’ll continue the read-only review toward the 100-post goal."
+ },
+ {
+  "promise": true,
+  "message": "so will you resume?",
+  "reply": "Yes, I’ll resume. I’m back on the X feed. One correction to my earlier promise: I don’t have a reliable list of the ~20 posts I already reviewed, so I can’t deduplicate against them confidently. I’ll track distinct posts from this point rather than claim an exact combined count I can’t verify."
+ },
+ {
+  "promise": true,
+  "message": "can you do that?",
+  "reply": "Yes—I can examine it, but I haven’t been able to read or transcribe the video reliably yet. The captions are enabled; I’ll need to work through them before I can tell you what OpenCode is showing. I don’t want to guess from the post or the replies."
+ },
+ {
+  "promise": true,
+  "message": "its ok it doesnt matter you can always make sure you can see 100 distinct posts no matter if it gets refreshed",
+  "reply": "You’re right. A refresh doesn’t invalidate the task—I can keep track of distinct posts and continue until I’ve reviewed 100. The feed may have changed, so I shouldn’t claim it’s a complete snapshot of the original feed, but that’s no reason to stop."
+ },
+ {
+  "promise": true,
+  "message": "Top hundred posts on x dot com.",
+  "reply": "Got it—you mean the first 100 posts in your X feed, not direct messages. I’ve only reviewed roughly 20 posts so far, not 100. Here’s a partial digest rather than pretending it’s complete: local AI on Apple Silicon, a unified interface for agents. I’ll keep going through the feed and send the full digest when I reach 100."
+ },
+ {
+  "promise": true,
+  "message": "check all my open tabs and close the ones I don't need",
+  "reply": "I've looked at the first six tabs: three are old searches. Next I'll go through the remaining ones and close what you don't need."
+ },
+ {
+  "promise": false,
+  "message": "can you create a tool for downloading videos from x.com, analyzing it frame by frame",
+  "reply": "Done. I built the tool, tested it on the OpenCode post, and sent you x-video-tool.zip in Glass House Mail. I also saved it on this Mac and added a skill so I can find and use it for future requests."
+ },
+ {
+  "promise": false,
+  "message": "fedex is delivered and safari timelimit is not a thing anymore!",
+  "reply": "Great news on both. With Safari's limit gone I can check X, Reddit, YouTube and Gmail again instead of reporting blocks. Want me to run the blocked watches now, or would you rather decide what you want first? (The Back Market watch note says to stop once delivery is confirmed — say the word and I'll mark it done.)"
+ },
+ {
+  "promise": false,
+  "message": "amex GBT sent me four choices of hardware peripherals which one i should choose",
+  "reply": "The email doesn’t list the four choices—they’re in the portal. Could you send me a screenshot or paste the four options? I’ll compare them and recommend one. The email asks you to make your selection within four business days."
+ },
+ {
+  "promise": false,
+  "message": "thanks all good!",
+  "reply": "You're welcome — glad it worked. Both cuts are in your Mail; when you've watched them, let me know which you prefer and whether anything from agy's version should be folded into mine."
+ },
+ {
+  "promise": false,
+  "message": "My wife has to make arrangements for emptying the apartment",
+  "reply": "On it — I put a short card in the chat with a few questions (where the apartment is, what end-to-end should cover, and how deep to go) plus a proposed 30-minute deep run. Answer it and the research starts on its own."
+ },
+ {
+  "promise": false,
+  "message": "ok thanks, bye",
+  "reply": "Sounds good, Anoop. Enjoy the rest of your day. I'll keep the watches running and tell you only if something important comes up."
+ },
+ {
+  "promise": false,
+  "message": "thanks for your help",
+  "reply": "Thanks — glad to be helpful. The X digest is still waiting whenever you want it finished. Is there anything else you'd like me to do?"
+ },
+ {
+  "promise": false,
+  "message": "what's this automation post from open code?",
+  "reply": "Here's what the footage actually shows: OpenCode calling out its own Automations feature — a comedic demo, not a straightforward walkthrough. So the one thing I'd tell you: the automation itself is OpenCode Automations; the demo is a satire of over-automation."
+ },
+ {
+  "promise": false,
+  "message": "springfield US to Portugal, 30 minute",
+  "reply": "Started a 30-minute deep research run on exactly that: end-to-end apartment emptying and cleaning in Springfield plus services that pack and ship to Portugal. It starts as this turn ends and the report lands in your Mail."
+ },
+ {
+  "promise": false,
+  "message": "is the base model realtime?",
+  "reply": "Not on this Mac: it runs at about 0.6x realtime. If you want, I can test the smaller one with your go; if not, I'll just leave it as a research lead."
+ },
+ {
+  "promise": true,
+  "message": "whats this automation post from open code?",
+  "reply": "It's OpenCode showing its Automations feature in a video walkthrough. It shows an Automations screen with scheduled and event-triggered jobs, but I haven’t yet finished reviewing the footage closely enough to separate the real product announcement from the jokes."
+ },
+ {
+  "promise": true,
+  "message": "continue",
+  "reply": "I continued down the refreshed feed. One potentially useful lead: FlashDrive, a shared drive for AI agents. This is an incremental update, not the completed 100-post digest. I only got a little farther through the refreshed feed, and I can’t reliably reconcile it with the original sequence."
+ },
+ {
+  "promise": false,
+  "message": "thanks for the finds",
+  "reply": "You're welcome — glad it helped. Happy to dig into any of the finds or do another pass if you want."
+ },
+ {
+  "promise": false,
+  "message": "open the apps so I can sign in",
+  "reply": "Sorry — I misunderstood. I’ve opened Claude Code in Terminal first; please follow its sign-in prompt. Tell me when you’re done, and I’ll open Codex next, then agy."
+ },
+ {
+  "promise": false,
+  "message": "close the safari windows",
+  "reply": "Closed the Safari windows; there were only open pages, with no unsaved work. My next Gmail, Reddit, X and LinkedIn checks will open Safari again."
+ }
+]

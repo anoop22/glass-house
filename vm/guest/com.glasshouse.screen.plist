@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The screen helper, started by launchd in the logged-in user's window session (a GUI
+     app can't be opened over SSH), and again if it exits. HOME_DIR is replaced by setup-screen.sh. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.glasshouse.screen</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>HOME_DIR/House/Screen.app/Contents/MacOS/Screen</string>
+  </array>
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+  <key>ProcessType</key><string>Interactive</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>5</integer>
+  <key>StandardOutPath</key><string>HOME_DIR/Library/Logs/glass-house-screen.log</string>
+  <key>StandardErrorPath</key><string>HOME_DIR/Library/Logs/glass-house-screen.log</string>
+</dict>
+</plist>

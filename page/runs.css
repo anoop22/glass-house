@@ -1,0 +1,12 @@
+/* The five longest runs (Stage 21): the widget (runs.html) and the full live view's card. */
+.rn { list-style: none; margin: 0; padding: 0; font-size: 12px; line-height: 1.35; }
+.rn li { display: grid; grid-template-columns: 76px 1fr auto; column-gap: 8px; align-items: baseline; padding: 5px 8px; border-radius: 9px; cursor: default; }
+.rn li[data-file]:hover { background: #f3f5f9; }
+.rn li.open { background: #e9eef6; }
+.rn .t { font-weight: 600; color: #1d3557; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rn .a { color: #14213d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rn .n { color: #6b7489; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; align-items: center; gap: 3px; }
+.rn .n svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.rn .m { grid-column: 2 / 4; color: #9aa3b5; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rn .rn-quiet { display: block; color: #9aa3b5; }
+.rn-icon { width: 14px; height: 14px; fill: none; stroke: #1d3557; stroke-width: 1.5; stroke-linecap: round; vertical-align: -2px; }

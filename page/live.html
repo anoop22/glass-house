@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glass House</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/live.css">
+<link rel="stylesheet" href="/runs.css">
+</head>
+<body class="lv-page">
+<div id="view"></div>
+<script type="module">
+import { start } from "/live.js";
+// ?wall: quiet, as its wallpaper; otherwise the whole picture (one column on a narrow screen)
+const wall = new URLSearchParams(location.search).has("wall");
+document.body.classList.toggle("wall", wall);
+start(document.getElementById("view"), wall ? "wall" : "full");
+// the wallpaper app switches the same page between quiet and whole (menu bar icon)
+window.glassHouseLive = (full) => {
+  location.replace(full ? "/live.html" : "/live.html?wall");
+};
+</script>
+</body>
+</html>

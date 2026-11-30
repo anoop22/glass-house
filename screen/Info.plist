@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.anoop.glasshouse.screen</string>
+  <!-- the name macOS shows in its Screen Recording and Accessibility prompts -->
+  <key>CFBundleName</key><string>Glass House Screen</string>
+  <key>CFBundleDisplayName</key><string>Glass House Screen</string>
+  <key>CFBundleExecutable</key><string>Screen</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <!-- no Dock icon, no menu bar -->
+  <key>LSUIElement</key><true/>
+  <key>NSAppSleepDisabled</key><true/>
+</dict>
+</plist>

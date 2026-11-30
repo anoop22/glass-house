@@ -1,0 +1,445 @@
+<title>Glass House requirements</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: summary band, stage strip, then a map (layered dependency graph) or the build order,
+   with the selected requirement's detail beside it (below it on a phone). */
+:root {
+  --bg: #f4f7f8; --panel: #ffffff; --fg: #13202a; --muted: #5a6a76; --line: #d6e0e5;
+  --accent: #0e7680; --accent-soft: #dff1f2; --ready: #23824a; --ready-soft: #e1f3e7;
+  --warn: #a2650b; --warn-soft: #fbf0dc; --dim: 0.16;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --s0: oklch(0.58 0.12 230); --s1: oklch(0.58 0.12 195); --s2: oklch(0.58 0.12 160);
+  --s3: oklch(0.6 0.13 130); --s4: oklch(0.62 0.13 95); --s5: oklch(0.62 0.13 65);
+  --s6: oklch(0.6 0.13 35); --s7: oklch(0.58 0.13 5); --s8: oklch(0.56 0.13 330);
+  --s9: oklch(0.55 0.12 290); --s10: oklch(0.55 0.04 250); --s11: oklch(0.5 0.1 260);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1317; --panel: #121b21; --fg: #e2eaee; --muted: #8b9ea9; --line: #23323b;
+    --accent: #52c2cb; --accent-soft: #15353a; --ready: #5fcf8a; --ready-soft: #143524;
+    --warn: #e7ad4f; --warn-soft: #3a2b12; --dim: 0.14;
+    --s0: oklch(0.72 0.11 230); --s1: oklch(0.72 0.11 195); --s2: oklch(0.72 0.11 160);
+    --s3: oklch(0.74 0.12 130); --s4: oklch(0.76 0.12 95); --s5: oklch(0.75 0.12 65);
+    --s6: oklch(0.72 0.12 35); --s7: oklch(0.7 0.12 5); --s8: oklch(0.7 0.12 330);
+    --s9: oklch(0.7 0.11 290); --s10: oklch(0.74 0.04 250); --s11: oklch(0.68 0.1 260);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1317; --panel: #121b21; --fg: #e2eaee; --muted: #8b9ea9; --line: #23323b;
+  --accent: #52c2cb; --accent-soft: #15353a; --ready: #5fcf8a; --ready-soft: #143524;
+  --warn: #e7ad4f; --warn-soft: #3a2b12; --dim: 0.14;
+  --s0: oklch(0.72 0.11 230); --s1: oklch(0.72 0.11 195); --s2: oklch(0.72 0.11 160);
+  --s3: oklch(0.74 0.12 130); --s4: oklch(0.76 0.12 95); --s5: oklch(0.75 0.12 65);
+  --s6: oklch(0.72 0.12 35); --s7: oklch(0.7 0.12 5); --s8: oklch(0.7 0.12 330);
+  --s9: oklch(0.7 0.11 290); --s10: oklch(0.74 0.04 250); --s11: oklch(0.68 0.1 260);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font: 14px/1.5 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1480px; margin: 0 auto; display: grid; gap: 22px; }
+h1 { font-size: 26px; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 13px; font-weight: 600; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 72ch; }
+.mono { font-family: var(--mono); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+.summary { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: baseline; }
+.stat b { font: 500 22px var(--mono); display: block; }
+.stat span { color: var(--muted); font-size: 12.5px; }
+.stat.ready b { color: var(--ready); }
+.stat.warn b { color: var(--warn); }
+
+.stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.stage {
+  all: unset; cursor: pointer; display: grid; gap: 6px; padding: 10px 12px; border-radius: 8px;
+  background: var(--panel); border: 1px solid var(--line); min-width: 0;
+}
+.stage:focus-visible, .tab:focus-visible, .row:focus-visible, .chip:focus-visible, .node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stage[aria-pressed="true"] { border-color: var(--sc); box-shadow: inset 0 0 0 1px var(--sc); }
+.stage .top { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); }
+.stage .top .n { font-family: var(--mono); color: var(--sc); font-weight: 500; }
+.stage .name { font-weight: 500; font-size: 13px; line-height: 1.3; }
+.bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--sc); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
+.tab { all: unset; cursor: pointer; padding: 5px 14px; border-radius: 6px; font-weight: 500; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--accent-soft); color: var(--fg); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#q { font: inherit; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); width: 220px; max-width: 100%; }
+label.check { display: flex; gap: 6px; align-items: center; color: var(--muted); cursor: pointer; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+@media (max-width: 960px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.surface { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+
+.mapbox { overflow: auto; max-height: 76vh; }
+#map { display: block; }
+#map .edge { fill: none; stroke: var(--line); stroke-width: 1.3; }
+#map .edge.fwd { stroke: var(--warn); stroke-dasharray: 4 3; stroke-width: 1.6; }
+#map .edge.up { stroke: var(--accent); stroke-width: 2; }
+#map .edge.down { stroke: var(--ready); stroke-width: 2; }
+#map .node { cursor: pointer; }
+#map .node rect.box { fill: var(--panel); stroke: var(--line); }
+#map .node rect.stripe { fill: var(--sc); }
+#map .node text { fill: var(--fg); font: 500 11.5px var(--sans); }
+#map .node text.id { fill: var(--muted); font: 500 10px var(--mono); }
+#map .node.done rect.box { fill: var(--ready-soft); }
+#map .node.ready rect.box { stroke: var(--ready); stroke-width: 1.6; }
+#map .node.sel rect.box { stroke: var(--fg); stroke-width: 2; }
+#map .node.up rect.box { stroke: var(--accent); stroke-width: 1.8; }
+#map .node.down rect.box { stroke: var(--ready); stroke-width: 1.8; }
+#map.focus .node:not(.sel):not(.up):not(.down) { opacity: var(--dim); }
+#map.focus .edge:not(.up):not(.down) { opacity: var(--dim); }
+#map .colhead { fill: var(--muted); font: 500 10px var(--mono); }
+.maphint { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+
+.order { display: grid; }
+.group { padding: 12px 14px 4px; display: flex; gap: 10px; align-items: baseline; border-top: 1px solid var(--line); }
+.group:first-child { border-top: 0; }
+.group .n { font: 500 12px var(--mono); color: var(--sc); }
+.group .name { font-weight: 600; }
+.group .goal { color: var(--muted); font-size: 12.5px; min-width: 0; }
+.row {
+  display: grid; grid-template-columns: 34px 58px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  padding: 7px 14px; cursor: pointer; border-left: 3px solid transparent;
+}
+.row:hover { background: var(--bg); }
+.row.sel { background: var(--accent-soft); border-left-color: var(--accent); }
+.row .step { font: 12px var(--mono); color: var(--muted); text-align: right; }
+.row .rid { font: 500 11.5px var(--mono); color: var(--sc); }
+.row .t { min-width: 0; }
+.row .t .deps { color: var(--muted); font-size: 12px; font-family: var(--mono); overflow-wrap: anywhere; }
+@media (max-width: 520px) { .row { grid-template-columns: 50px minmax(0, 1fr) auto; } .row .step { display: none; } }
+
+.pill { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.ready { border-color: var(--ready); color: var(--ready); background: var(--ready-soft); }
+.pill.doing { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.pill.done { border-color: transparent; color: var(--ready); background: var(--ready-soft); }
+.pill.dropped { text-decoration: line-through; }
+.pill.proposed { border-style: dashed; }
+
+.detail { padding: 16px 18px; display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+.detail .head { display: grid; gap: 4px; }
+.detail .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+.detail .meta .rid { font: 500 12px var(--mono); color: var(--sc); }
+.detail h3 { margin: 0; font-size: 18px; font-weight: 600; text-wrap: balance; }
+.detail p { margin: 0; }
+.detail .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 4px; }
+.detail .checkbox { background: var(--bg); border-radius: 7px; padding: 8px 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { all: unset; cursor: pointer; font: 500 11.5px var(--mono); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--sc); }
+.chip.fwd { border-color: var(--warn); background: var(--warn-soft); }
+.chip.isdone { background: var(--ready-soft); }
+.none { color: var(--muted); font-size: 12.5px; }
+.empty { padding: 28px 18px; color: var(--muted); }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.notes .surface { padding: 14px 18px; display: grid; gap: 8px; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.notes li { color: var(--fg); }
+.warnlist li { color: var(--fg); }
+.warnlist .mono { color: var(--warn); }
+@media (prefers-reduced-motion: no-preference) { #map .node rect.box, .row { transition: background 0.12s, opacity 0.12s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Glass House requirements</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+
+  <section class="summary" id="summary" aria-label="Summary"></section>
+
+  <section class="stages" id="stages" aria-label="Stages"></section>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-map" data-view="map">Dependency map</button>
+      <button class="tab" role="tab" id="tab-order" data-view="order">Build order</button>
+    </div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Find a requirement" aria-label="Find a requirement">
+      <label class="check"><input type="checkbox" id="onlyReady"> Ready to start only</label>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="surface" id="view"></div>
+    <aside class="surface detail" id="detail" aria-live="polite"></aside>
+  </div>
+
+  <section class="notes">
+    <div class="surface">
+      <h2>Out of stage order</h2>
+      <ul class="warnlist" id="fwd"></ul>
+    </div>
+    <div class="surface">
+      <h2>Rules for every step</h2>
+      <ul id="rules"></ul>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const reqs = DATA.requirements;
+const byId = new Map(reqs.map((r) => [r.id, r]));
+const stageOf = new Map(DATA.stages.map((s) => [s.n, s]));
+const needs = new Map(reqs.map((r) => [r.id, r.deps]));
+const unlocks = new Map(reqs.map((r) => [r.id, []]));
+reqs.forEach((r) => r.deps.forEach((d) => unlocks.get(d).push(r.id)));
+const fwdSet = new Set(DATA.forward.map((f) => f.from + ">" + f.to));
+const isDone = (id) => byId.get(id).status === "done";
+const isReady = (r) => r.status === "todo" && r.deps.every(isDone);
+const sc = (n) => `var(--s${n})`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+const state = { view: "map", sel: null, stage: null, q: "", onlyReady: false };
+
+function closure(start, graph) {
+  const seen = new Set();
+  const stack = [...graph.get(start)];
+  while (stack.length) {
+    const id = stack.pop();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    stack.push(...graph.get(id));
+  }
+  return seen;
+}
+
+function visible(r) {
+  if (state.stage !== null && r.stage !== state.stage) return false;
+  if (state.onlyReady && !isReady(r)) return false;
+  if (state.q) {
+    const q = state.q.toLowerCase();
+    if (!(r.id + " " + r.title + " " + r.detail + " " + r.area).toLowerCase().includes(q)) return false;
+  }
+  return true;
+}
+
+function statusPill(r) {
+  if (r.status === "todo") return isReady(r) ? `<span class="pill ready">Ready</span>` : `<span class="pill">Waiting</span>`;
+  const label = { doing: "Building", done: "Done", dropped: "Dropped" }[r.status];
+  return `<span class="pill ${r.status}">${label}</span>`;
+}
+
+function renderHeader() {
+  document.getElementById("sub").textContent =
+    `${DATA.stages.length} stages broken into requirements small enough to build and check one at a time. ` +
+    `Written ${DATA.written} from ${DATA.from}.`;
+  const done = reqs.filter((r) => r.status === "done").length;
+  const ready = reqs.filter(isReady).length;
+  const edges = reqs.reduce((n, r) => n + r.deps.length, 0);
+  const longest = Math.max(...reqs.map((r) => r.depth)) + 1;
+  document.getElementById("summary").innerHTML = [
+    [reqs.length, "requirements"],
+    [edges, "dependencies"],
+    [longest, "steps in the longest chain"],
+    [ready, "ready to start", "ready"],
+    [done, "done"],
+    [DATA.forward.length, "need a later stage", "warn"],
+  ].map(([v, l, c]) => `<div class="stat ${c || ""}"><b class="tnum">${v}</b><span>${l}</span></div>`).join("");
+
+  document.getElementById("stages").innerHTML = DATA.stages.map((s) => {
+    const items = reqs.filter((r) => r.stage === s.n);
+    const d = items.filter((r) => r.status === "done").length;
+    return `<button class="stage" style="--sc:${sc(s.n)}" data-stage="${s.n}" aria-pressed="${state.stage === s.n}" title="${esc(s.goal)}">
+      <div class="top"><span class="n">Stage ${s.n}</span><span class="tnum">${d}/${items.length}</span></div>
+      <div class="name">${esc(s.name)}</div>
+      <div class="bar"><i style="width:${items.length ? (100 * d) / items.length : 0}%"></i></div>
+    </button>`;
+  }).join("");
+
+  document.getElementById("fwd").innerHTML = DATA.forward.length
+    ? DATA.forward.map((f) => {
+        const a = byId.get(f.to), b = byId.get(f.from);
+        return `<li><span class="mono">${f.to}</span> (stage ${a.stage}, ${esc(a.title)}) needs <span class="mono">${f.from}</span> from stage ${b.stage} (${esc(b.title)}).</li>`;
+      }).join("") + `<li>Build those parts when their prerequisite lands, or move the prerequisite earlier.</li>`
+    : `<li>None: every prerequisite is in the same or an earlier stage.</li>`;
+  document.getElementById("rules").innerHTML = DATA.rules.map((r) => `<li>${esc(r)}</li>`).join("");
+}
+
+// Layered layout: column = depth (longest prerequisite chain), rows ordered by the average row of
+// each node's prerequisites, which keeps most edges short and flat.
+const NW = 170, NH = 42, CG = 54, RG = 10, PAD = 24, HEAD = 22;
+function layout() {
+  const cols = [];
+  reqs.forEach((r) => (cols[r.depth] ||= []).push(r));
+  const row = new Map();
+  cols.forEach((c) => c.sort((a, b) => a.stage - b.stage || reqs.indexOf(a) - reqs.indexOf(b)).forEach((r, i) => row.set(r.id, i)));
+  for (let pass = 0; pass < 4; pass++) {
+    cols.forEach((c, ci) => {
+      if (ci === 0) return;
+      const key = (r) => r.deps.length ? r.deps.reduce((s, d) => s + row.get(d), 0) / r.deps.length : row.get(r.id);
+      c.sort((a, b) => key(a) - key(b) || a.stage - b.stage).forEach((r, i) => row.set(r.id, i));
+    });
+  }
+  const pos = new Map();
+  cols.forEach((c, ci) => c.forEach((r, i) => pos.set(r.id, { x: PAD + ci * (NW + CG), y: PAD + HEAD + i * (NH + RG) })));
+  const w = PAD * 2 + cols.length * (NW + CG) - CG;
+  const h = PAD * 2 + HEAD + Math.max(...cols.map((c) => c.length)) * (NH + RG) - RG;
+  return { pos, w, h, cols: cols.length };
+}
+const LAYOUT = layout();
+
+function trunc(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+
+function renderMap() {
+  const { pos, w, h, cols } = LAYOUT;
+  const up = state.sel ? closure(state.sel, needs) : new Set();
+  const down = state.sel ? closure(state.sel, unlocks) : new Set();
+  const shown = new Set(reqs.filter(visible).map((r) => r.id));
+  let edges = "", nodes = "", heads = "";
+  for (let c = 0; c < cols; c++) heads += `<text class="colhead" x="${PAD + c * (NW + CG)}" y="${PAD + 10}">${c === 0 ? "start" : "+" + c}</text>`;
+  for (const r of reqs) {
+    for (const d of r.deps) {
+      const a = pos.get(d), b = pos.get(r.id);
+      const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
+      let cls = "edge";
+      if (fwdSet.has(d + ">" + r.id)) cls += " fwd";
+      if (state.sel && (up.has(d) || d === state.sel) && (up.has(r.id) || r.id === state.sel) && r.id !== d) cls += " up";
+      if (state.sel && (down.has(r.id)) && (down.has(d) || d === state.sel)) cls += " down";
+      edges += `<path class="${cls}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`;
+    }
+  }
+  for (const r of reqs) {
+    const p = pos.get(r.id);
+    let cls = "node";
+    if (r.status === "done") cls += " done";
+    else if (isReady(r)) cls += " ready";
+    if (r.id === state.sel) cls += " sel";
+    if (up.has(r.id)) cls += " up";
+    if (down.has(r.id)) cls += " down";
+    const op = shown.has(r.id) ? "" : ` opacity="${state.sel ? 1 : 0.18}"`;
+    nodes += `<g class="${cls}" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.id + " " + r.title)}" style="--sc:${sc(r.stage)}" transform="translate(${p.x},${p.y})"${op}>
+      <rect class="box" width="${NW}" height="${NH}" rx="6"/><rect class="stripe" width="4" height="${NH}" rx="2"/>
+      <text class="id" x="12" y="15">${r.id}</text>
+      <text x="12" y="32">${esc(trunc(r.title, 25))}</text><title>${esc(r.title)}</title></g>`;
+  }
+  const stageKey = DATA.stages.map((s) => `<span class="key" style="color:${sc(s.n)}"><i></i><span style="color:var(--muted)">${s.n} ${esc(s.name)}</span></span>`).join("");
+  return `<div class="maphint">
+      <span>Left to right: each requirement sits one column after its last prerequisite. Pick one to see what it needs first and what it unlocks.</span>
+      <span class="key" style="color:var(--accent)"><i></i><span style="color:var(--muted)">needs first</span></span>
+      <span class="key" style="color:var(--ready)"><i></i><span style="color:var(--muted)">unlocks</span></span>
+      <span class="key" style="color:var(--warn)"><i style="border-top-style:dashed"></i><span style="color:var(--muted)">needs a later stage</span></span>
+    </div>
+    <div class="maphint">${stageKey}</div>
+    <div class="mapbox"><svg id="map" class="${state.sel ? "focus" : ""}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${heads}${edges}${nodes}</svg></div>`;
+}
+
+function renderOrder() {
+  const ordered = [...reqs].sort((a, b) => a.step - b.step);
+  let html = "", last = null, count = 0;
+  for (const r of ordered) {
+    if (!visible(r)) continue;
+    count++;
+    if (r.stage !== last) {
+      const s = stageOf.get(r.stage);
+      html += `<div class="group" style="--sc:${sc(s.n)}"><span class="n">Stage ${s.n}</span><span class="name">${esc(s.name)}</span><span class="goal">${esc(s.goal)}</span></div>`;
+      last = r.stage;
+    }
+    html += `<div class="row ${r.id === state.sel ? "sel" : ""}" data-id="${r.id}" tabindex="0" role="button" style="--sc:${sc(r.stage)}">
+      <span class="step tnum">${r.step}</span><span class="rid">${r.id}</span>
+      <span class="t"><div>${esc(r.title)}</div><div class="deps">${r.deps.length ? "needs " + r.deps.join(", ") : "needs nothing"}</div></span>
+      ${statusPill(r)}</div>`;
+  }
+  return count ? `<div class="order">${html}</div>` : `<div class="empty">No requirement matches. Clear the search or the stage to see them all.</div>`;
+}
+
+function chipList(ids, from, dir) {
+  if (!ids.length) return `<div class="none">${dir === "up" ? "Nothing. It can start now." : "Nothing depends on it yet."}</div>`;
+  return `<div class="chips">${ids.map((id) => {
+    const r = byId.get(id);
+    const fwd = dir === "up" ? fwdSet.has(id + ">" + from) : fwdSet.has(from + ">" + id);
+    return `<button class="chip ${fwd ? "fwd" : ""} ${r.status === "done" ? "isdone" : ""}" data-id="${id}" style="--sc:${sc(r.stage)}" title="${esc(r.title)}">${id}</button>`;
+  }).join("")}</div>`;
+}
+
+function renderDetail() {
+  const el = document.getElementById("detail");
+  const r = state.sel && byId.get(state.sel);
+  if (!r) {
+    const ready = reqs.filter(isReady);
+    el.innerHTML = `<div class="head"><h3>Where to start</h3></div>
+      <p>${ready.length} requirement${ready.length === 1 ? "" : "s"} can be built now, because everything they need is done.</p>
+      ${chipList(ready.map((x) => x.id), null, "down")}
+      <p class="none">Pick any requirement in the map or the list to see its check and its dependencies.</p>`;
+    return;
+  }
+  const s = stageOf.get(r.stage);
+  const allUp = closure(r.id, needs), allDown = closure(r.id, unlocks);
+  el.style.setProperty("--sc", sc(r.stage));
+  el.innerHTML = `<div class="head">
+      <div class="meta"><span class="rid">${r.id}</span><span>Stage ${s.n}, ${esc(s.name)}</span><span>${esc(r.area)}</span><span>step ${r.step}</span></div>
+      <h3>${esc(r.title)}</h3>
+      <div class="meta">${statusPill(r)}${r.origin === "proposed" ? `<span class="pill proposed" title="Claude's proposal, not yet agreed point by point">Proposed</span>` : ""}</div>
+    </div>
+    <p>${esc(r.detail)}</p>
+    <div><div class="lbl">Done when</div><div class="checkbox">${esc(r.check)}</div></div>
+    <div><div class="lbl">Needs first (${r.deps.length} direct, ${allUp.size} in all)</div>${chipList(r.deps, r.id, "up")}</div>
+    <div><div class="lbl">Unlocks (${unlocks.get(r.id).length} direct, ${allDown.size} in all)</div>${chipList(unlocks.get(r.id), r.id, "down")}</div>
+    <div class="meta">From ${esc(r.source)}</div>`;
+}
+
+function render() {
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.view === state.view));
+  document.getElementById("view").innerHTML = state.view === "map" ? renderMap() : renderOrder();
+  document.querySelectorAll(".stage").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.stage) === state.stage)));
+  renderDetail();
+}
+
+function select(id) {
+  state.sel = state.sel === id ? null : id;
+  const keep = document.querySelector(".mapbox");
+  const sx = keep ? keep.scrollLeft : 0, sy = keep ? keep.scrollTop : 0;
+  render();
+  const box = document.querySelector(".mapbox");
+  if (box) { box.scrollLeft = sx; box.scrollTop = sy; }
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-id]");
+  if (t) {
+    const id = t.dataset.id;
+    if (t.classList.contains("chip")) {
+      state.sel = null;
+      select(id);
+      if (state.view === "map") {
+        const p = LAYOUT.pos.get(id), box = document.querySelector(".mapbox");
+        if (box) { box.scrollLeft = Math.max(0, p.x - box.clientWidth / 2 + NW / 2); box.scrollTop = Math.max(0, p.y - box.clientHeight / 2); }
+      } else {
+        document.querySelector(`.row[data-id="${id}"]`)?.scrollIntoView({ block: "nearest" });
+      }
+    } else select(id);
+    return;
+  }
+  const st = e.target.closest(".stage");
+  if (st) { const n = Number(st.dataset.stage); state.stage = state.stage === n ? null : n; render(); return; }
+  const tab = e.target.closest(".tab");
+  if (tab) { location.hash = tab.dataset.view; }
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".node, .row")) { e.preventDefault(); select(e.target.dataset.id); }
+  if (e.key === "Escape" && state.sel) { state.sel = null; render(); }
+});
+document.getElementById("q").addEventListener("input", (e) => { state.q = e.target.value.trim(); render(); });
+document.getElementById("onlyReady").addEventListener("change", (e) => { state.onlyReady = e.target.checked; render(); });
+function fromHash() { state.view = location.hash === "#order" ? "order" : "map"; render(); }
+window.addEventListener("hashchange", fromHash);
+renderHeader();
+fromHash();
+</script>

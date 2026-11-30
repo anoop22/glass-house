@@ -1,0 +1,87 @@
+/* The live view: pale navy on off-white, calm, no captions (docs/mockups/round4). Everything is
+   under .lv so the chat page can show the same cards without the two pages' styles meeting. */
+.lv { --lv-bg: #f6f5f1; --lv-card: #ffffffd9; --lv-ink: #1d3557; --lv-soft: #7d8aa3; --lv-faint: #a9b2c3; --lv-line: #e3e6ec;
+  color: var(--lv-ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; }
+.lv-page { margin: 0; min-height: 100vh; background: #f6f5f1; }
+.lv-page.wall { overflow: hidden; height: 100vh; }
+.lv, .lv * { box-sizing: border-box; }
+.lv h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: var(--lv-ink); }
+.lv p { margin: 0; }
+.lv ul { list-style: none; margin: 0; padding: 0; }
+.lv li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 14px; }
+.lv .lv-faint { color: var(--lv-faint); }
+.lv .lv-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* the journey: a thin line of dots, the one it is at glowing */
+.lv-journey ol { display: flex; list-style: none; margin: 0; padding: 0; }
+.lv-journey li { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; padding: 0; font-size: 13px;
+  color: var(--lv-soft); text-align: center; justify-content: flex-start; }
+.lv-journey li::before { content: ""; position: absolute; top: 6px; left: -50%; right: 50%; height: 2px; background: var(--lv-line); }
+.lv-journey li:first-child::before { display: none; }
+.lv-journey li.done::before, .lv-journey li.here::before { background: #9fb0cb; }
+.lv-journey i { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #c7cfdc; position: relative; z-index: 1; margin-bottom: 6px; }
+.lv-journey li.done i { background: #9fb0cb; border-color: #9fb0cb; }
+.lv-journey li.done span { color: var(--lv-soft); }
+.lv-journey li.here i { background: var(--lv-ink); border-color: var(--lv-ink); box-shadow: 0 0 0 5px #1d35571f, 0 0 14px 4px #2a6fdb40; }
+.lv-journey li.here span { color: var(--lv-ink); font-weight: 600; }
+.lv-goal { font-size: 13px; color: var(--lv-soft); margin-bottom: 12px; }
+
+/* wall: printed softly into the wallpaper, in the open middle of its desktop: the menu bar and
+   widgets above, the Dock and the figure below, the folders on the right */
+.lv-wall { height: 100vh; padding: 0 150px 120px 56px; display: flex; flex-direction: column; justify-content: flex-end; gap: 0; }
+.lv-wall .lv-journey.quiet { margin: auto 0; padding-top: 300px; }
+.lv-journey.quiet { max-width: 800px; }
+.lv-journey.quiet li { font-size: 12.5px; }
+.lv-wall-foot { display: flex; justify-content: space-between; align-items: flex-end; }
+.lv-now-quiet { font-size: 14px; color: var(--lv-soft); max-width: 620px; }
+.lv-now-quiet b { color: var(--lv-ink); font-weight: 600; margin-right: 4px; }
+.lv-now-quiet .lv-step { font: 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--lv-faint); margin-top: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-slot { min-width: 1px; }
+
+/* full: the whole picture, cards on the wallpaper's off-white */
+.lv-full { min-height: 100vh; background: var(--lv-bg); padding: 40px 28px 100px; display: flex; flex-direction: column; gap: 12px; }
+.lv-card { background: var(--lv-card); border: 1px solid var(--lv-line); border-radius: 14px; padding: 14px 18px; box-shadow: 0 1px 2px #1d355708; min-width: 0; }
+.lv-top { padding: 18px 18px 14px; }
+.lv-big { font-size: 16px; }
+.lv-step { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--lv-soft); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-said { font-size: 13.5px; color: var(--lv-soft); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lv-now.working h3::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #2a6fdb; margin-left: 8px;
+  vertical-align: 2px; animation: lv-pulse 1.6s ease-in-out infinite; }
+@keyframes lv-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .lv-now.working h3::after { animation: none; } }
+.lv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.lv-snap { text-align: center; font-size: 13px; color: var(--lv-faint); margin-top: 6px; }
+
+/* cards: one column, on the phone and inside the chat page */
+@media (max-width: 600px) {
+  .lv-full { padding: 14px 12px 28px; }
+  .lv-grid { grid-template-columns: 1fr; }
+  .lv-journey li { font-size: 11.5px; }
+}
+.lv-cards { padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--lv-bg); min-height: 100%; }
+.lv-cards .lv-grid { grid-template-columns: 1fr; gap: 10px; }
+.lv-cards .lv-journey li { font-size: 11.5px; }
+
+/* the wallet and what waits (WL-3, LV-5) */
+.lv-money { color: var(--lv-soft); font-size: 13px; text-align: right; white-space: nowrap; }
+.lv-wallet li { flex-wrap: wrap; }
+.lv-bar { flex-basis: 100%; height: 3px; border-radius: 2px; background: var(--lv-line); margin-top: 4px; display: block; }
+.lv-bar b { display: block; height: 100%; border-radius: 2px; background: var(--lv-ink); opacity: .55; }
+.lv-waiting { border-color: #1d355740; }
+.lv-count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 9px; background: var(--lv-ink); color: #fff; font-size: 11px; text-align: center; margin-left: 4px; }
+.lv-wall .lv-wall-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+.lv-wall .lv-money { text-align: left; }
+
+/* the specialists: a limit note under the app's name */
+.lv .lv-specialists li { display: block; padding: 4px 0; }
+.lv .lv-specialists li > span { display: block; }
+.lv .lv-use { font-size: 13px; }
+.lv .lv-note { font-size: 11.5px; line-height: 1.35; }
+/* the watches (Stage 14): when each looks next */
+.lv-watchline { color: var(--lv-soft); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-warn { color: #b7791f; }
+/* the five longest runs in the full view (Stage 21): two columns wide, so a row reads on one line */
+.lv-runs { grid-column: span 2; }
+.lv-runs h3 { line-height: 1; }

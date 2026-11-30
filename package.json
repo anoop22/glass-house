@@ -1,0 +1,26 @@
+{
+  "name": "glass-house",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "A transparent harness for the pi agent: pi headless in its own computer, one GUI on the Mac and the phone.",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "test": "GLASS_HOUSE_VISIBLE=0 node --test test/*.test.mjs",
+    "test:voice": "tools/voice-tests.sh"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.6.0",
+    "@huggingface/transformers": "4.3.2",
+    "@novnc/novnc": "1.7.0",
+    "ws": "8.23.0"
+  },
+  "devDependencies": {
+    "@a2ui/lit": "^0.15.0",
+    "@a2ui/web_core": "^0.15.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.57.0"
+  }
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The figure on its desktop, started by launchd in the logged-in user's window session (a GUI
+     app can't be opened over SSH), and again if it exits. HOME_DIR is replaced by setup-figure.sh. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.glasshouse.figure</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>HOME_DIR/House/Figure.app/Contents/MacOS/Figure</string>
+  </array>
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+  <key>ProcessType</key><string>Interactive</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>GLASS_HOUSE_PORT</key><string>4870</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>5</integer>
+  <key>StandardOutPath</key><string>HOME_DIR/Library/Logs/glass-house-figure.log</string>
+  <key>StandardErrorPath</key><string>HOME_DIR/Library/Logs/glass-house-figure.log</string>
+</dict>
+</plist>
